@@ -1,0 +1,24 @@
+// Studio 64, the full editor (with the AI assistant), in a GitHub Codespace: no PC needed.
+// Code → Codespaces → Create codespace on main. It downloads Studio 64 (supermochi64/studio64),
+// starts it, and opens it on port 8064. The first-run setup (your ROM) happens in that page.
+{
+  "name": "Studio 64 (editor)",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "postStartCommand": "bash .devcontainer/start.sh",
+  "forwardPorts": [8064],
+  "portsAttributes": {
+    "8064": { "label": "Studio 64", "onAutoForward": "openBrowser" }
+  },
+  "containerEnv": {
+    "CHROME": "/usr/bin/chromium",
+    "STUDIO_OPEN": "0",
+    "STUDIO_IN_DOCKER": "1",
+    "HOST": "0.0.0.0",
+    "PORT": "8064",
+    "PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD": "1"
+  },
+  "customizations": {
+    "codespaces": { "openFiles": [".devcontainer/README.md"] }
+  }
+}

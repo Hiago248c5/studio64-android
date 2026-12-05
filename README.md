@@ -42,6 +42,22 @@ the public player and is for you only: don't share it.
 The workflow refuses to run in a public repository, and the public build refuses to run if a ROM
 is found in the repository.
 
+## The editor and the AI assistant, without a PC (Codespaces)
+
+The app is a player. To make hacks with the full Studio 64 editor and its AI assistant from your
+phone or tablet, run Studio 64 in a GitHub Codespace (a computer in the cloud, opened in the browser):
+
+1. On this repository's page: **Code → Codespaces → Create codespace on main**.
+2. Wait for it to install (a few minutes). Studio 64 starts by itself on port **8064**: open it from
+   the **Ports** tab (globe icon) or the notification.
+3. The first time, drop your ROM in the page; it builds the game (20-30 minutes, once).
+4. Make your hack. Set up the AI assistant in Studio 64's AI settings (your own key or login).
+5. **Share → Playable game**, download the zip, and import it in the app.
+
+Free GitHub accounts include about 60 hours of Codespaces a month. Stop the Codespace when you're
+done (github.com/codespaces → ⋯ → Stop). Keep port 8064 private (the default). A tablet, or a phone
+in landscape, works best: the editor is made for mouse and keyboard.
+
 ## With a PC
 
 In Studio 64, use **Share → Playable game** and import the `name-playable.zip` in the app
@@ -88,6 +104,7 @@ Deutsch, Italiano, Русский, 日本語, 简体中文, 한국어).
 - `android/tools/cloud_build.mjs`: builds Studio 64 from the ROM without a screen and makes the pack
 - `.github/workflows/personal-apk.yml`: the personal APK (private repository + ROM)
 - `.github/workflows/android-apk.yml`: the public APK (no game inside)
+- `.devcontainer/`: Studio 64 (the editor) in a GitHub Codespace
 
 ## Legal
 
