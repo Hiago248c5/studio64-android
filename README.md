@@ -71,8 +71,9 @@ Deutsch, Italiano, Русский, 日本語, 简体中文, 한국어).
 
 ## Building the public APK
 
-- **GitHub:** the **Android APK (public)** workflow runs on every change in `android/`. Pushing a
-  tag like `android-v1.1` publishes the APK as a release.
+- **GitHub:** the **Android APK (public)** workflow runs on every change in `android/` and publishes
+  the APK as the release `android-v<versionName>` (from `android/app/build.gradle`). Raise
+  `versionName` and `versionCode` there to make a new release.
 - **Android Studio / Gradle:** `gradle -p android :app:assembleRelease` (Gradle 8.7, JDK 17).
 - **Without Gradle:** `android/tools/build_apk.sh <build-tools dir> <android.jar> <keystore> <password>`,
   using only aapt2, d8, zipalign and apksigner. The Java code avoids inner and anonymous classes on

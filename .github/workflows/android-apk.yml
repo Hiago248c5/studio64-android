@@ -1,11 +1,12 @@
-# Builds the public Studio 64 Player APK (no game inside, nothing from Nintendo).
-# Push a tag like android-v1.1 to publish it as a release.
+# Builds the public Studio 64 Player APK (no game inside, nothing from Nintendo) and publishes it
+# as the release android-v<versionName> (from android/app/build.gradle). A new versionName makes a
+# new release; the same one updates the APK of its release.
 name: Android APK (public)
 
 on:
   push:
+    branches: [main]
     paths: ['android/**', '.github/workflows/android-apk.yml']
-    tags: ['android-v*']
   workflow_dispatch:
 
 permissions:
@@ -48,11 +49,17 @@ jobs:
           path: Studio64-Player.apk
 
       - name: Release
-        if: startsWith(github.ref, 'refs/tags/android-v')
+        if: ${{ github.event.repository.private != true }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" Studio64-Player.apk \
-            --title "Studio 64 Player ${GITHUB_REF_NAME#android-v}" \
-            --notes "Studio 64 Player for Android (no game inside, see README.md)." \
-            --repo "${GITHUB_REPOSITORY}"
+          VER=$(sed -n "s/.*versionName '\([^']*\)'.*/\1/p" android/app/build.gradle | head -1)
+          TAG="android-v${VER}"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" Studio64-Player.apk --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$TAG" Studio64-Player.apk --target "$GITHUB_SHA" \
+              --title "Studio 64 Player ${VER}" \
+              --notes "Studio 64 Player for Android ${VER}. No game inside: see README.md for how to get the game from your own ROM." \
+              --repo "$GITHUB_REPOSITORY"
+          fi
