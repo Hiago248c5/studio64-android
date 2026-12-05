@@ -1,0 +1,192 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Studio 64 Player</title>
+<style>
+  :root { --bg:#0b0b10; --card:#15151d; --line:#2a2a36; --muted:#9a9aab; --gold:#f5b301; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; background:var(--bg); color:#eee; font-family:system-ui,-apple-system,Roboto,"Noto Sans CJK JP","Noto Sans",sans-serif; }
+  body { padding:calc(18px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) 28px calc(18px + env(safe-area-inset-left)); }
+  header { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+  header svg { width:44px; height:44px; flex:none; }
+  h1 { font-size:21px; margin:0; }
+  .sub { color:var(--muted); font-size:13px; margin-top:2px; }
+  .wrap { max-width:980px; margin:0 auto; }
+  .actions { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px; align-items:center; }
+  button, select { font:inherit; font-weight:650; border-radius:12px; border:1px solid var(--line); background:#20202a; color:#eee; padding:12px 16px; }
+  select { padding:10px 12px; font-weight:500; }
+  button.main { background:var(--gold); border-color:var(--gold); color:#2a1c00; }
+  button:active { filter:brightness(1.25); }
+  .langrow { display:flex; align-items:center; gap:8px; margin-left:auto; color:var(--muted); font-size:13px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:12px; }
+  .hack { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; display:flex; flex-direction:column; gap:8px; }
+  .hack h2 { margin:0; font-size:17px; overflow-wrap:anywhere; }
+  .hack .meta { color:var(--muted); font-size:13px; }
+  .hack .warn { color:#ffb347; font-size:13px; }
+  .hack .row { display:flex; gap:8px; margin-top:6px; }
+  .hack .row button { flex:1; padding:10px; }
+  .hack .row button.del { flex:none; }
+  .hack .row button:disabled { opacity:.45; }
+  .empty { background:var(--card); border:1px dashed #3a3a48; border-radius:16px; padding:20px; line-height:1.55; color:#cfcfda; }
+  .empty b { color:#fff; }
+  .empty ul { padding-left:20px; margin:8px 0; }
+  .empty li { margin:6px 0; }
+  .note { color:var(--muted); font-size:12px; line-height:1.5; margin-top:22px; }
+  #busy { position:fixed; inset:0; background:rgba(0,0,0,.72); display:flex; align-items:center; justify-content:center; z-index:9; }
+  #busy[hidden] { display:none; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px; width:min(420px,90vw); }
+  #busy .card { text-align:center; }
+  .bar { height:8px; border-radius:4px; background:#2a2a36; overflow:hidden; margin-top:14px; }
+  .bar span { display:block; height:100%; width:0; background:var(--gold); transition:width .2s; }
+  dialog { background:var(--card); color:#eee; border:1px solid var(--line); border-radius:16px; width:min(460px,92vw); padding:20px; }
+  dialog::backdrop { background:rgba(0,0,0,.65); }
+  dialog h3 { margin:2px 0 10px; font-size:18px; }
+  dialog input { width:100%; font:inherit; padding:11px; border-radius:10px; border:1px solid #444; background:#0f0f15; color:#eee; margin:10px 0; }
+  dialog p { color:#cfcfda; font-size:14.5px; line-height:1.55; margin:6px 0; overflow-wrap:anywhere; }
+  dialog .row { display:flex; gap:10px; justify-content:flex-end; margin-top:12px; }
+  #err-detail { color:var(--muted); font-size:12.5px; font-family:monospace; }
+  #toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#20202a; border:1px solid var(--line); padding:11px 16px; border-radius:12px; font-weight:600; opacity:0; transition:opacity .25s; pointer-events:none; max-width:90vw; text-align:center; }
+  #toast.on { opacity:1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg viewBox="0 0 32 32" aria-hidden="true"><defs><radialGradient id="g" cx="30%" cy="20%" r="120%"><stop offset="0" stop-color="#ffe28a"/><stop offset=".45" stop-color="#ffc83d"/><stop offset="1" stop-color="#ff8a3d"/></radialGradient></defs><rect width="32" height="32" rx="9" fill="url(#g)"/><path transform="translate(4 4)" fill="#3a2300" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>
+    <div><h1>Studio 64 Player</h1><div class="sub" data-t="sub"></div></div>
+  </header>
+
+  <div class="actions">
+    <button class="main" id="import" data-t="import"></button>
+    <button id="remote" data-t="remote"></button>
+    <label class="langrow"><span data-t="lang"></span><select id="lang"></select></label>
+  </div>
+
+  <div class="grid" id="list"></div>
+  <p class="note" data-t="note" data-html></p>
+</div>
+
+<div id="busy" hidden><div class="card"><div id="busy-text"></div><div class="bar"><span id="busy-bar"></span></div></div></div>
+
+<dialog id="err-dlg">
+  <h3 data-t="err_t"></h3>
+  <p id="err-msg"></p>
+  <p id="err-detail"></p>
+  <div class="row"><button class="main" id="err-ok" data-t="ok"></button></div>
+</dialog>
+
+<dialog id="remote-dlg">
+  <form method="dialog">
+    <h3 data-t="remote_t"></h3>
+    <p data-t="remote_help" data-html></p>
+    <input id="remote-url" type="url" inputmode="url" placeholder="http://192.168.0.10:8064/play.html?p=…">
+    <div class="row"><button value="cancel" data-t="cancel"></button><button class="main" value="go" data-t="open"></button></div>
+  </form>
+</dialog>
+
+<div id="toast"></div>
+
+<script src="i18n.js"></script>
+<script>
+  const A = window.S64Android;
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const mb = (n) => (n / 1048576).toFixed(n > 104857600 ? 0 : 1) + ' MB';
+  let L = 'en';
+  const t = (k, arg) => { const s = (S64_T[L] && S64_T[L][k]) || S64_T.en[k] || k; return arg === undefined ? s : s.replace('%s', arg); };
+
+  function applyLang() {
+    L = s64ResolveLang();
+    document.documentElement.lang = L;
+    try { if (A && A.setLang) A.setLang(L); } catch (e) {}
+    document.querySelectorAll('[data-t]').forEach((el) => {
+      if (el.hasAttribute('data-html')) el.innerHTML = t(el.dataset.t); else el.textContent = t(el.dataset.t);
+    });
+    const sel = $('#lang');
+    let pref = 'system';
+    try { pref = localStorage.getItem('s64.lang') || 'system'; } catch (e) {}
+    sel.innerHTML = `<option value="system">${esc(t('system'))}</option>` + S64_LANGS.map(([c, n]) => `<option value="${c}">${esc(n)}</option>`).join('');
+    sel.value = pref;
+    render();
+  }
+
+  function toast(s) { const el = $('#toast'); el.textContent = s; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 3200); }
+
+  function showError(code, detail) {
+    $('#err-msg').textContent = t('e_' + code) !== 'e_' + code ? t('e_' + code) : t('e_other');
+    $('#err-detail').textContent = detail || '';
+    const d = $('#err-dlg');
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  }
+  $('#err-ok').onclick = () => $('#err-dlg').close();
+
+  function render() {
+    let hacks = [];
+    try { hacks = JSON.parse(A ? A.listHacks() : '[]'); } catch (e) { hacks = []; }
+    const engine = !!(A && A.hasEngine && A.hasEngine());
+    const list = $('#list');
+    if (!hacks.length) {
+      list.innerHTML = `<div class="empty"><b>${esc(t('empty_t'))}</b> ${esc(t('empty_how'))}
+        <ul><li>${t('how_nopc')}</li><li>${t('how_pc')}</li></ul>${t('how_after')}</div>`;
+      return;
+    }
+    list.innerHTML = '';
+    for (const h of hacks) {
+      const needs = h.kind === 's64hack' && !engine;
+      const d = document.createElement('div');
+      d.className = 'hack';
+      d.innerHTML = `<h2>${esc(h.name || '—')}</h2>
+        <div class="meta">${h.author ? esc(t('by', h.author)) + ' · ' : ''}${mb(h.size || 0)}${h.kind === 's64hack' ? ' · .s64hack' : ''}</div>
+        ${needs ? `<div class="warn">${esc(t('needs_engine'))}</div>` : ''}
+        <div class="row"><button class="main play"${needs ? ' disabled' : ''}>${esc(t('play'))}</button><button class="del">${esc(t('remove'))}</button></div>`;
+      d.querySelector('.play').onclick = () => { location.href = '/hacks/' + encodeURIComponent(h.id) + '/index.html'; };
+      const del = d.querySelector('.del');
+      del.onclick = () => {
+        if (!del.dataset.sure) { del.dataset.sure = '1'; del.textContent = t('sure'); setTimeout(() => { delete del.dataset.sure; del.textContent = t('remove'); }, 3000); return; }
+        A.deleteHack(h.id); render(); toast(t('removed'));
+      };
+      list.appendChild(d);
+    }
+  }
+
+  // called by the app while a file is imported
+  window.s64onProgress = (pct, code, arg) => {
+    $('#busy').hidden = false;
+    const text = code === 'copy' ? t('busy_copy') : code === 'extract' ? t('busy_extract', arg) : code === 'convert' ? t('busy_convert')
+      : code === 'hack' ? t('busy_hack', String(arg || '').replace(/\.s64hack$/i, '')) : code === 'first' ? t('busy_first') : (code || '');
+    $('#busy-text').textContent = text;
+    $('#busy-bar').style.width = Math.max(0, Math.min(100, pct)) + '%';
+  };
+  window.s64onImport = (res) => {
+    $('#busy').hidden = true;
+    render();
+    if (res && res.ok) {
+      if (res.count > 1) toast(t('imported_n', res.count));
+      else if (res.count === 1) toast(t('imported', res.name || '—'));
+      else if (res.engine) toast(t('engine_ok'));
+    } else if (res) showError(res.code || 'other', res.detail);
+  };
+
+  $('#import').onclick = () => { if (A) A.importHack(); else toast('Android only'); };
+  $('#lang').onchange = (e) => { try { localStorage.setItem('s64.lang', e.target.value); } catch (err) {} applyLang(); };
+  $('#remote').onclick = () => {
+    try { $('#remote-url').value = localStorage.getItem('s64.remote') || ''; } catch (e) {}
+    $('#remote-dlg').showModal();
+  };
+  $('#remote-dlg').addEventListener('close', () => {
+    if ($('#remote-dlg').returnValue !== 'go') return;
+    let u = $('#remote-url').value.trim();
+    if (!u) return;
+    if (!/^https?:\/\//i.test(u)) u = 'http://' + u;
+    try { localStorage.setItem('s64.remote', u); } catch (e) {}
+    location.href = u;
+  });
+
+  applyLang();
+  // the game built into a personal APK is being unpacked (first start)
+  try { if (A && A.busy && A.busy()) s64onProgress(10, 'first', ''); } catch (e) {}
+</script>
+</body>
+</html>

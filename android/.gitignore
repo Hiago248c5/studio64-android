@@ -1,0 +1,11 @@
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+build-apk/
+Studio64-Player.apk
+
+# never commit a pack built from a ROM
+app/src/main/assets/bundled/

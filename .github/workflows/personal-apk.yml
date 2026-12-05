@@ -1,0 +1,99 @@
+# Builds YOUR Studio 64 Player APK with the game inside, from YOUR Super Mario 64 ROM.
+# Only for a PRIVATE copy of this repository: the result contains Nintendo's code and assets.
+# It downloads Studio 64 (supermochi64/studio64), builds it from the ROM in the cloud, and packs
+# the game into the app. Guide: README.md
+name: Personal APK (needs your ROM)
+
+on:
+  workflow_dispatch:
+    inputs:
+      studio64_repo:
+        description: 'Studio 64 repository'
+        default: 'supermochi64/studio64'
+      studio64_ref:
+        description: 'Branch or tag of Studio 64'
+        default: 'main'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Only in a private repository
+        if: ${{ github.event.repository.private != true }}
+        run: |
+          echo "::error::This workflow builds the game from your Super Mario 64 ROM. The result contains Nintendo's code and assets, and anyone can download the files of a public repository. Make a PRIVATE copy of this repository (see README.md) and run it there."
+          exit 1
+
+      - uses: actions/checkout@v4
+
+      # the ROM: in rom/, or a private download link in the secret SM64_ROM_URL
+      - name: Get the ROM
+        env:
+          SM64_ROM_URL: ${{ secrets.SM64_ROM_URL }}
+        run: |
+          shopt -s nullglob nocaseglob
+          mkdir -p rom
+          roms=(rom/*.z64 rom/*.n64 rom/*.v64 rom/*.zip)
+          if [ ${#roms[@]} -eq 0 ] && [ -n "$SM64_ROM_URL" ]; then
+            curl -fsSL "$SM64_ROM_URL" -o rom/downloaded.z64
+            roms=(rom/downloaded.z64)
+          fi
+          if [ ${#roms[@]} -eq 0 ]; then
+            echo "::error::No ROM. Upload your Super Mario 64 (USA) ROM into the rom/ folder of this private repository (.z64, .n64, .v64 or .zip), or put a private download link in the secret SM64_ROM_URL. See README.md."
+            exit 1
+          fi
+          echo "ROM: ${roms[0]}"
+
+      - name: Download Studio 64
+        run: git clone --depth 1 --branch "${{ inputs.studio64_ref || 'main' }}" "https://github.com/${{ inputs.studio64_repo || 'supermochi64/studio64' }}.git" studio64
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      # the compiler and tools the setup downloads (Emscripten, ~1 GB): kept between runs
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/studio64
+            studio64/.runtime
+          key: studio64-tools-${{ runner.os }}-${{ hashFiles('studio64/engine-upstream/source.json', 'studio64/tools/lib/toolchain.mjs') }}
+
+      - name: Install Studio 64
+        working-directory: studio64
+        run: npm ci --no-audit --no-fund
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+
+      - name: Build Studio 64 from the ROM (15-30 min)
+        working-directory: studio64
+        run: node ../android/tools/cloud_build.mjs
+        env:
+          CHROME: /usr/bin/google-chrome
+          ROM_DIR: ${{ github.workspace }}/rom
+          ANDROID_DIR: ${{ github.workspace }}/android
+
+      - name: Build the APK
+        run: |
+          gradle -p android --no-daemon :app:assembleRelease -Ppersonal
+          cp android/app/build/outputs/apk/release/app-release.apk Studio64-Personal.apk
+
+      - name: Download (private, kept 7 days)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Studio64-Personal-APK
+          path: Studio64-Personal.apk
+          retention-days: 7

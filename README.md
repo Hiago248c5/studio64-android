@@ -1,135 +1,121 @@
-<div align="center">
+# Studio 64 Player para Android
 
-<img src="web/favicon.svg" width="72" alt="">
+Joga no celular os hacks de Super Mario 64 feitos no **Studio 64, de supermochi64**, com
+controles de toque. *(English below.)*
 
-# Studio 64
+O Studio 64 roda o jogo de verdade (sm64ex compilado para WebAssembly). O app roda esse mesmo
+motor num WebView em tela cheia, com analógico na tela, botões, controle Bluetooth e 10 idiomas.
 
-**Create anything you ever wanted in Super Mario 64, in real time.**
+Este repositório tem só o app Android. O Studio 64 em si fica no repositório oficial,
+[supermochi64/studio64](https://github.com/supermochi64/studio64), e é baixado de lá na hora de
+compilar o jogo.
 
-[![Version 0.2.4-beta](https://img.shields.io/badge/version-0.2.4--beta-f5b301)](CHANGELOG.md)
-[![MIT license](https://img.shields.io/badge/license-MIT-3b82f6)](LICENSE)
-
-[![Watch the Studio 64 trailer on YouTube](https://img.youtube.com/vi/hcomzBaXxZo/maxresdefault.jpg)](https://www.youtube.com/watch?v=hcomzBaXxZo)
-
-[▶ Watch the trailer](https://www.youtube.com/watch?v=hcomzBaXxZo)
-
-[Download](../../releases/latest) · [Getting started](docs/getting-started.md) · [Documentation](docs/README.md) · [FAQ](docs/faq.md)
-
-</div>
-
-Studio 64 is a level editor for Super Mario 64 that runs the real game in your browser, so every
-change shows up while you play. Put down a platform, press `Tab`, and you're already jumping on it.
-No emulator, no ROM patching, no waiting for a compile.
-
-You need your own US copy of the game. Studio 64 doesn't include it (see [Legal](#legal)).
-
-## Get started
-
-Download `studio64-0.2.4-beta.zip` from [Releases](../../releases/latest) and unzip it. Then:
-
-**Windows 10/11**: open the `Studio 64` folder and double-click **Start Studio 64**. If Windows says
-"Windows protected your PC", click **More info**, then **Run anyway**.
-
-**macOS 13+**: open the folder, right-click **Start Studio 64.command** and choose **Open**, then
-**Open** again.
-
-**Linux**: open a terminal in the folder and run `./start-studio64.sh`.
-
-Your browser opens a setup page. Drop your Super Mario 64 ROM on it (`.z64`, `.n64` or `.v64`, zipped
-is fine) and press **Build Studio 64**. The first build downloads about 1 GB and takes 5 to 10
-minutes. After that it starts in a few seconds, offline too. Nothing gets installed system-wide and
-you don't need an admin password.
-
-The step-by-step version with pictures is in [Getting started](docs/getting-started.md).
-
-Working on the code? `git clone`, then `npm start` (Node.js 18 or newer) does the same setup.
-`docker compose up` works too.
-
-## What you can do
+## O que precisa
 
 | | |
 |---|---|
-| ![Building a level by hand](docs/img/no-ai.png) | ![Roads, fences and plants](docs/img/roads.png) |
-| **Build by hand.** Blocks in 29 materials, about 600 of the game's objects, stairs and bridges in one click, undo for everything. | **Roads and nature.** Draw roads, paths and fences that follow the ground, then paint trees, flowers and rocks with a brush. |
-| ![Sculpting terrain](docs/img/terrain.png) | ![Writing dialog](docs/img/story.png) |
-| **Shape the ground.** Sculpt and paint terrain, even in the original levels, or start a new level from a template or a heightmap. | **Tell a story.** Dialogs in the game's own font, characters who talk, events, cutscenes, and every text in the game. |
-| ![Sound studio](docs/img/sound.png) | ![Title screen editor](docs/img/title-screen.png) |
-| **Make the music.** Write songs in a piano roll, played with the game's own instruments, and swap any sound effect. | **Make it yours.** Your own title screen and logo, then export a real N64 ROM and a .bps patch you can upload anywhere. |
+| **Sua ROM** | Super Mario 64, versão **USA** (`.z64`, `.n64`, `.v64` ou zipada). Não vem com nada daqui. |
+| **Uma conta no GitHub** | Grátis. É onde o jogo é compilado na nuvem, se você não tem PC. |
+| **Android 7.0 ou mais novo** | Com o WebView/Chrome atualizado. |
 
-There's more: stars and red coins, moving platforms, enemies you put together from behavior blocks,
-game rules (gravity, jump height, lives), doors, pipes and paintings, your own 3D models and
-textures, and play-testing tools like save states and slow motion. A few extras come from
-Shoggoth World, my other SM64 hack: drivable cars with races, Shotgun Mario, Katana Mario and a
-night-time Tokyo level template. With your own Super Mario Sunshine disc you can also bring in
-Piantas, Nokis and a few enemies.
+O motor do jogo é feito **da sua ROM**, uma vez. Ele contém código e gráficos da Nintendo, então
+nunca vem pronto no APK público e nunca deve ser publicado.
 
-Every feature has its own page in the [documentation](docs/README.md).
+## Sem PC: seu APK pessoal, feito na nuvem (pelo celular)
 
-## Works without AI
+1. **Faça uma cópia privada deste repositório.** No navegador do celular, abra
+   `github.com/new/import`, cole `https://github.com/Hiago248c5/studio64-android` e marque **Private**.
+   Ou use **Use this template → Create a new repository → Private**.
+   Um fork comum não serve: fork de repositório público é sempre público.
+2. **Envie sua ROM.** Na sua cópia privada, abra a pasta `rom/` e use **Add file → Upload files**.
+   (Ou, em vez disso, crie o secret `SM64_ROM_URL` com um link privado de download da ROM:
+   *Settings → Secrets and variables → Actions*.)
+3. **Rode a compilação.** Aba **Actions** → ative os workflows se ele pedir → **Personal APK
+   (needs your ROM)** → **Run workflow**. Leva uns 20-40 minutos.
+4. **Baixe e instale.** Abra a execução que terminou e baixe **Studio64-Personal-APK** em
+   *Artifacts*. Dentro do .zip está o `Studio64-Personal.apk`. Instale (permita "instalar apps
+   desconhecidos").
 
-Studio 64 is a complete editor with nothing but mouse and keyboard. No account, no AI, no internet
-after the first setup.
+O APK pessoal já vem com o jogo original e os hacks de exemplo do Studio 64. Ele instala ao lado
+do player público e é só seu: não compartilhe.
 
-If you want one, there's an optional assistant that builds with you: type "put a ring of coins around
-me" and it uses the same tools you do, live in the game, and its edits undo like yours. It works with
-Claude, OpenAI, Gemini, OpenRouter or a local model. When nothing is connected, the chat and every AI
-button stay hidden. The trailer uses the assistant, but the car, the weapons and Bowser are all in
-the object library too. Setup: [AI providers](docs/ai-providers.md).
+## Com PC
 
-## This is a beta
+No Studio 64, use **Share → Playable game** e importe o `nome-playable.zip` no app (botão
+**Importar**, ou "Abrir com"). Também dá para jogar direto do PC pelo Wi‑Fi
+(`HOST=0.0.0.0 ./start-studio64.sh`, botão **Jogar do PC**).
 
-0.2.4-beta is the ninth beta. The setup was tested automatically from the release ZIP on five
-Linux distributions (Ubuntu 22.04 and 24.04, Debian 12, Fedora, Arch). The first people to try it
-on Windows and macOS found setup problems there, and this release fixes the ones reported so far. If
-you try it on Windows or a Mac, I'd love to hear how it went, good or bad.
+## Hacks de outras pessoas
 
-Found a bug? [Open an issue](../../issues/new/choose) with what you did and what happened. The
-[troubleshooting page](docs/troubleshooting.md) covers the common setup problems.
+Depois que o app tem o motor (APK pessoal, ou um jogo importado), qualquer **`.s64hack`** pode
+ser importado e jogado. Arquivos `.s64hack` não têm nada da Nintendo, então podem ser
+compartilhados à vontade.
 
-## Documentation
+## Controles
 
-- [Getting started](docs/getting-started.md): install, first run, your first hack in 5 minutes
-- [FAQ](docs/faq.md) and [Troubleshooting](docs/troubleshooting.md)
-- [Keyboard shortcuts](docs/keyboard-shortcuts.md)
-- [ROM export](docs/rom-export.md): your hack as an N64 ROM and a .bps patch
-- [All guides](docs/README.md): build mode, terrain, story, sound, world, assets, sharing
-- For developers: [Architecture](docs/architecture.md), [Building the engine](docs/building-the-engine.md),
-  [Testing](docs/testing.md), [Contributing](CONTRIBUTING.md)
+| Na tela | N64 |
+|---|---|
+| Analógico (aparece onde o polegar encosta, metade esquerda) | Analógico, com intensidade |
+| A / B / Z | A / B / Z (dá para deslizar o dedo de A para B) |
+| ▲ ▼ ◀ ▶ amarelos | Botões C (câmera) |
+| R / START | R (modo da câmera) / Start (pausa) |
+| ⚙ | Tamanho, opacidade, vibração, modo do analógico |
+| Voltar do Android | Lista de fases; na lista, volta para a biblioteca |
+
+Controle Bluetooth funciona; os botões na tela somem quando um é conectado. O idioma é o do
+sistema, ou o escolhido na tela inicial (Português, English, Español, Français, Deutsch,
+Italiano, Русский, 日本語, 简体中文, 한국어).
+
+## Compilar o APK público
+
+- **GitHub:** o workflow **Android APK (public)** roda a cada mudança em `android/`. Uma tag
+  `android-v1.1` publica o APK nos Releases.
+- **Android Studio / Gradle:** `gradle -p android :app:assembleRelease` (Gradle 8.7, JDK 17).
+- **Sem Gradle:** `android/tools/build_apk.sh <build-tools> <android.jar> <keystore> <senha>`, só com
+  aapt2, d8, zipalign e apksigner. O código Java evita classes internas e anônimas de propósito,
+  porque o d8 do build-tools 34 rodando no JDK 21 quebra com elas.
+
+## Arquivos
+
+- `android/app/src/main/java/net/studio64/player/`: `MainActivity` (WebView), `PageClient` (serve as
+  páginas), `Importer` (jogos jogáveis, `.s64hack`, o pacote da nuvem), `JsBridge`, `Strings`
+- `android/app/src/main/assets/touch/touch.js`: controles de toque e o gamepad virtual
+- `android/app/src/main/assets/launcher/`: a biblioteca e as traduções (`i18n.js`)
+- `android/tools/cloud_build.mjs`: compila o Studio 64 sem tela a partir da ROM e monta o pacote
+- `.github/workflows/personal-apk.yml`: o APK pessoal (repositório privado + ROM)
+- `.github/workflows/android-apk.yml`: o APK público (sem jogo)
 
 ## Legal
 
-Studio 64 is a fan project. It isn't affiliated with or endorsed by Nintendo. *Super Mario 64*,
-*Super Mario Sunshine* and Mario are trademarks of Nintendo.
+O APK público não contém nada da Nintendo. O APK pessoal e os jogos importados são feitos da
+**sua própria ROM** e contêm código, gráficos e sons da Nintendo: jogue você mesmo, não publique.
+Studio 64 é um projeto de **supermochi64** sob licença MIT. Este é um projeto de fãs, sem
+ligação com a Nintendo.
 
-This repository contains no ROM, no disc image, nothing extracted from the games and none of
-the decompiled game: no levels, models, animations or text of Super Mario 64. The setup downloads
-the engine's source from [sm64ex](https://github.com/sm64pc/sm64ex) and adds Studio 64's own files
-and changes to it (`engine-upstream/` holds only Studio 64's own lines, see
-[Building the engine](docs/building-the-engine.md#where-the-engines-source-comes-from)), then
-builds the game's assets from **your own** ROM on your own machine. What it builds (`web/engine/`
-and the playable game export) contains Nintendo's code and assets, so keep it to yourself or share it
-privately with people who own the game. Don't publish it or sell it. To share a hack with other
-Studio 64 users, send them the project file (`.s64hack`). To share it with everyone, export it as a ROM hack and post the `.bps` patch: it only holds
-your changes ([ROM export](docs/rom-export.md)).
+---
 
-The Shoggoth World content is my own work and ships with Studio 64. The few pieces of it that are
-built on the game's own models (the dressed Toads and Goombas) ship as recipes, and the setup makes
-them from your ROM ([details](docs/building-the-engine.md#the-shoggoth-content)).
+# Studio 64 Player for Android (English)
 
-## License and credits
+Plays Super Mario 64 hacks made with **Studio 64, by supermochi64**, on your phone, with touch
+controls, Bluetooth controllers and 10 languages.
 
-Studio 64's own code is under the [MIT license](LICENSE). The engine it builds on, sm64ex and the
-Super Mario 64 decompilation, is downloaded during the setup and keeps their terms.
+**You need:** your own Super Mario 64 ROM (USA), a free GitHub account if you have no PC, and
+Android 7.0+. The game engine is built **from your ROM** once; it contains Nintendo's code and
+assets, so it is never in the public APK and must never be published.
 
-Studio 64 stands on the work of a lot of people:
+**No PC (personal APK, built in the cloud from your phone):**
+1. Make a **private** copy of this repository: **Use this template → Private**, or
+   `github.com/new/import` with this repository's address and **Private** (a fork of a public
+   repository is always public).
+2. Upload your ROM into the `rom/` folder (**Add file → Upload files**), or set the secret
+   `SM64_ROM_URL` to a private download link.
+3. **Actions → Personal APK (needs your ROM) → Run workflow** (20-40 minutes).
+4. Download **Studio64-Personal-APK** from the run's *Artifacts* and install the APK inside.
 
-- [n64decomp/sm64](https://github.com/n64decomp/sm64), the Super Mario 64 decompilation
-- [sm64ex](https://github.com/sm64pc/sm64ex), the PC port the engine is built on
-- [Emscripten](https://emscripten.org), which turns it into WebAssembly
-- [ws](https://github.com/websockets/ws), [marked](https://marked.js.org),
-  [DOMPurify](https://github.com/cure53/DOMPurify), [zod](https://zod.dev),
-  [Playwright](https://playwright.dev), the
-  [Claude Agent SDK](https://www.npmjs.com/package/@anthropic-ai/claude-agent-sdk), and the Inter and
-  JetBrains Mono fonts
+**With a PC:** in Studio 64, **Share → Playable game**, then import the zip in the app.
 
-Trailer music and sound credits are in [promo/CREDITS.md](promo/CREDITS.md).
+**Other people's hacks:** once the app has the engine, any `.s64hack` can be imported and played.
+`.s64hack` files contain nothing from Nintendo and can be shared freely.
+
+Studio 64 is a project by **supermochi64** (MIT license). This is a fan project, not affiliated
+with Nintendo.

@@ -1,0 +1,37 @@
+plugins {
+    id 'com.android.application'
+}
+
+// -Ppersonal: the APK built in the cloud from the owner's ROM (assets/bundled/pack.zip);
+// its own app id, so it installs next to the public player.
+def personal = project.hasProperty('personal')
+
+android {
+    namespace 'net.studio64.player'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId personal ? 'net.studio64.player.personal' : 'net.studio64.player'
+        minSdk 24
+        targetSdk 34
+        versionCode 2
+        versionName '1.1'
+    }
+
+    androidResources {
+        noCompress 'zip', 'wasm'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // signed with the debug key, so the APK installs straight away
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}

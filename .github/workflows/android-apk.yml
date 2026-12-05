@@ -1,0 +1,58 @@
+# Builds the public Studio 64 Player APK (no game inside, nothing from Nintendo).
+# Push a tag like android-v1.1 to publish it as a release.
+name: Android APK (public)
+
+on:
+  push:
+    paths: ['android/**', '.github/workflows/android-apk.yml']
+    tags: ['android-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: No ROM in a public repository
+        if: ${{ github.event.repository.private != true }}
+        run: |
+          shopt -s nullglob nocaseglob
+          bad=(rom/*.z64 rom/*.n64 rom/*.v64 rom/*.zip android/app/src/main/assets/bundled/*)
+          if [ ${#bad[@]} -gt 0 ]; then
+            echo "::error::This public repository contains a ROM or a game built from one (${bad[*]}). Remove it from the repository and its history right away."
+            exit 1
+          fi
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build
+        run: |
+          rm -rf android/app/src/main/assets/bundled
+          gradle -p android --no-daemon :app:assembleRelease
+          cp android/app/build/outputs/apk/release/app-release.apk Studio64-Player.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Studio64-Player-APK
+          path: Studio64-Player.apk
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/android-v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" Studio64-Player.apk \
+            --title "Studio 64 Player ${GITHUB_REF_NAME#android-v}" \
+            --notes "Studio 64 Player for Android (no game inside, see README.md)." \
+            --repo "${GITHUB_REPOSITORY}"
